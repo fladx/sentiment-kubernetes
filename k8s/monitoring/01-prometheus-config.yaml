@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: sentiment
+data:
+  prometheus.yml: "scrape_configs:\n- job_name: sentiment-api\n  metrics_path: /actuator/prometheus\n\
+    \  kubernetes_sd_configs:\n  - role: pod\n    namespaces:\n      names:\n    \
+    \  - sentiment\n    selectors:\n    - role: pod\n      label: app=sentiment-api\n\
+    \  relabel_configs:\n  - source_labels:\n    - __meta_kubernetes_pod_label_app\n\
+    \    regex: sentiment-api\n    action: keep\n  - source_labels:\n    - __meta_kubernetes_pod_ready\n\
+    \    regex: 'true'\n    action: keep\n  - source_labels:\n    - __meta_kubernetes_pod_container_port_number\n\
+    \    regex: '8080'\n    action: keep\n  - source_labels:\n    - __meta_kubernetes_pod_name\n\
+    \    target_label: pod\n  - source_labels:\n    - __meta_kubernetes_namespace\n\
+    \    target_label: namespace\nglobal:\n  scrape_interval: 15s\n"
